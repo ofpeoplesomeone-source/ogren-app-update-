@@ -1,0 +1,9 @@
+{
+  "appId": "com.qirimtatar.tili",
+  "appName": "QırımTatar tili",
+  "webDir": "www",
+  "backgroundColor": "#0a3d62",
+  "android": {
+    "allowMixedContent": false
+  }
+}
