@@ -843,6 +843,15 @@ function shareOnIOS(name, text) {
   return true;
 }
 </script>
+<style>
+#sec-practice > #quizCats.chips { gap: 7px; padding: 3px 1px 7px; margin-bottom: 6px; }
+#sec-practice > #quizCats .chip { flex: 0 0 auto; height: 50px; min-height: 50px; padding: 9px 16px; font-size: 1rem; font-weight: 800; border-radius: 999px; }
+#practiceBox .quiz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#practiceBox .quiz-grid .quiz-opt { width: 100%; height: 100%; min-height: 52px; padding: 8px 10px; font-size: .95rem; margin: 0; text-align: center; justify-content: center; overflow-wrap: anywhere; }
+#practiceBox .quiz-grid { gap: 8px; }
+#practiceBox .word-emoji { width: 172px !important; height: 172px !important; font-size: 6.2rem !important; margin: 8px auto 10px !important; }
+#practiceBox .word-emoji > svg, #practiceBox .word-emoji > img { width: 74% !important; height: 74% !important; }
+</style>
 </head>
 <body>
 
@@ -942,6 +951,7 @@ function shareOnIOS(name, text) {
       <button class="chip" id="mode-audio" onclick="setPracticeMode('audio')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Аудио" focusable="false"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg> Аудирование</button>
       <button class="chip" id="mode-build" onclick="setPracticeMode('build')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Конструктор" focusable="false"><path d="M8 3h3a2 2 0 1 1 4 0h3a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v5a2 2 0 0 1-2 2h-4a2 2 0 1 0-4 0H5a2 2 0 0 1-2-2v-4a2 2 0 1 0 0-4V5a2 2 0 0 1 2-2h3Z"/></svg> Конструктор фраз</button>
     </div>
+    <div class="chips" id="quizCats"></div>
     <div class="card" id="practiceBox"></div>
   </div>
 
@@ -3513,6 +3523,7 @@ function setPracticeMode(m) {
 
 function renderPractice() {
   const box = document.getElementById("practiceBox");
+  renderQuizCats();
   if (practiceMode === "build") {
     renderBuilder(box);
     return;
@@ -3521,8 +3532,7 @@ function renderPractice() {
   if (practiceMode === "pic" && Array.isArray(practicePicPool) && practicePicPool.length === 4) {
     pool = practicePicPool;
   } else {
-    pool = [...WORDS].sort(() => Math.random() - 0.5).slice(0, 4);
-    pool.answer = Math.floor(Math.random() * pool.length); // место правильного ответа
+    pool = makeQuizPool();
     if (practiceMode === "pic") practicePicPool = pool;
   }
   const target = pool[pool.answer];
@@ -3539,10 +3549,10 @@ function renderPractice() {
         <div class="word-emoji">${qtToRu ? wordIconHtml({ ico: "❓" }) : wordIconHtml(target)}</div>
         <div style="font-weight:800; font-size:1.25rem; margin-bottom:10px;">${mainWord}</div>
       </div>
-      ${options.map(o => {
+      <div class="quiz-grid">${options.map(o => {
         const answer = qtToRu ? o.ru : (state.script === "cyr" ? o.cyr : o.lat);
         return `<button class="quiz-opt" onclick="checkQuiz(this, ${o.id === target.id}, ${target.id})">${answer}</button>`;
-      }).join("")}
+      }).join("")}</div>
       <div class="practice-script-picker" aria-label="${ui.quizDirectionAria}">
         <button type="button" class="btn btn-outline practice-direction-toggle" aria-label="${ui.quizDirectionAria}" title="${ui.quizDirectionAria}" onclick="setPracticePicDirection('${qtToRu ? 'ru-to-qt' : 'qt-to-ru'}')">${qtToRu ? ui.quizDirectionQtRu : ui.quizDirectionRuQt}</button>
       </div>
@@ -3559,6 +3569,53 @@ function renderPractice() {
     `;
     setTimeout(() => speak(target), 220);
   }
+}
+
+// ===== Выбор категории для викторины и аудирования =====
+const QUIZ_FAV = "⭐ Избранное";
+function quizWords(cat) {
+  if (cat === QUIZ_FAV) return WORDS.filter(w => state.favs.includes(w.id));
+  return cat ? WORDS.filter(w => w.cat === cat) : WORDS;
+}
+function getQuizCategory() {
+  let cat = "";
+  try { cat = localStorage.getItem("qt_quiz_cat") || ""; } catch (e) {}
+  return quizWords(cat).length ? cat : ""; // пустая или удалённая категория — все слова
+}
+function setQuizCategory(cat) {
+  try { localStorage.setItem("qt_quiz_cat", cat); } catch (e) {}
+  practicePicPool = null;
+  renderPractice();
+}
+function makeQuizPool() {
+  const shuffle = a => [...a].sort(() => Math.random() - 0.5);
+  const list = quizWords(getQuizCategory());
+  const target = list[Math.floor(Math.random() * list.length)];
+  // неправильные ответы из той же категории; если слов мало, добираем из всех
+  const others = [];
+  for (const w of [...shuffle(list), ...shuffle(WORDS)]) {
+    if (others.length === 3) break;
+    if (w.id !== target.id && w.ru !== target.ru && !others.some(o => o.id === w.id || o.ru === w.ru)) others.push(w);
+  }
+  const pool = shuffle([target, ...others]);
+  pool.answer = pool.indexOf(target);
+  return pool;
+}
+function renderQuizCats() {
+  const row = document.getElementById("quizCats");
+  row.style.display = practiceMode === "build" ? "none" : "";
+  if (practiceMode === "build") return;
+  const current = getQuizCategory(), left = row.scrollLeft;
+  const cats = ["", ...(quizWords(QUIZ_FAV).length ? [QUIZ_FAV] : []), ...new Set(WORDS.map(w => w.cat).filter(Boolean))];
+  row.replaceChildren(...cats.map(c => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (c === current ? " active" : "");
+    b.textContent = translateCat(c || "Все");
+    b.onclick = () => setQuizCategory(c);
+    return b;
+  }));
+  row.scrollLeft = left;
 }
 
 function setPracticePicDirection(direction) {
@@ -4889,9 +4946,9 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
 <script>
 (function(){
   var T = {
-    ru:     ['Сообщить об ошибке','Доступна новая версия','Обновить','Сообщение скопировано. Вставьте его в Telegram.', 'Ошибка перевода', 'рус → крымскотат.', 'крымскотат. → рус', 'Фраза', 'Перевод', 'не найден', 'Как правильно', 'Скачать'],
-    qt_cyr: ['Хата акъкъында бильдирмек','Янъы версия бар','Янъартмакъ','Мектюп копияланды. Оны Telegram-гъа къойынъыз.', 'Терджиме хатасы', 'русча → къырымтатарджа', 'къырымтатарджа → русча', 'Ибаре', 'Терджиме', 'тапылмады', 'Догърусы', 'Юклеп алмакъ'],
-    qt_lat: ['Hata aqqında bildirmek','Yañı versiya bar','Yañartmaq','Mektüp kopiyalandı. Onı Telegram-ğa qoyıñız.', 'Tercime hatası', 'rusça → qırımtatarca', 'qırımtatarca → rusça', 'İbare', 'Tercime', 'tapılmadı', 'Doğrusı', 'Yüklep almaq']
+    ru:     ['Сообщить об ошибке','Доступна новая версия','Обновить','Сообщение скопировано. Вставьте его в Telegram.', 'Ошибка перевода', 'рус → крымскотат.', 'крымскотат. → рус', 'Фраза', 'Перевод', 'не найден', 'Как правильно', 'Скачать', 'Пропустить'],
+    qt_cyr: ['Хата акъкъында бильдирмек','Янъы версия бар','Янъартмакъ','Мектюп копияланды. Оны Telegram-гъа къойынъыз.', 'Терджиме хатасы', 'русча → къырымтатарджа', 'къырымтатарджа → русча', 'Ибаре', 'Терджиме', 'тапылмады', 'Догърусы', 'Юклеп алмакъ', 'Керек дегиль'],
+    qt_lat: ['Hata aqqında bildirmek','Yañı versiya bar','Yañartmaq','Mektüp kopiyalandı. Onı Telegram-ğa qoyıñız.', 'Tercime hatası', 'rusça → qırımtatarca', 'qırımtatarca → rusça', 'İbare', 'Tercime', 'tapılmadı', 'Doğrusı', 'Yüklep almaq', 'Kerek degil']
   };
   function t(i){ return (T[getUiLang()] || T.ru)[i]; }
 
@@ -4911,28 +4968,40 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
       + t(7) + ': ' + document.getElementById('transInput').value.trim() + '\n'
       + t(8) + ': ' + (main ? main.textContent.trim() : t(9)) + '\n'
       + t(10) + ': ';
-    if (navigator.share) { navigator.share({ text: msg }).catch(function(){}); return; }
-    if (!navigator.clipboard) { prompt('Telegram', msg); return; }
-    navigator.clipboard.writeText(msg).then(function(){
-      alert(t(3)); window.open('https://t.me/qirimtatartil_ogren_app', '_blank');
-    }, function(){ prompt('Telegram', msg); });
+    var area = document.createElement('textarea');
+    area.value = msg; area.setAttribute('readonly', ''); area.style.position = 'fixed'; area.style.opacity = '0';
+    document.body.appendChild(area); area.select(); area.setSelectionRange(0, msg.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    area.remove();
+    if (ok) alert(t(3)); else prompt('Telegram', msg); // если копирование не удалось, текст можно скопировать вручную
+    location.href = 'https://t.me/qirimtatartil_ogren_app?direct';
   }
   new MutationObserver(addButton).observe(output, { childList: true });
 
   // 6. Плашка «Доступна новая версия»
+  var SKIP = 'qt_skip_update';
+  function skipped() { try { return localStorage.getItem(SKIP); } catch (e) { return null; } }
+  function addSkip(bar, id) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn btn-sm btn-outline'; b.textContent = t(12);
+    b.onclick = function(){ try { localStorage.setItem(SKIP, id); } catch (e) {} bar.remove(); };
+    bar.insertBefore(b, bar.lastChild);
+  }
   // Android: сравниваем номер версии с version.json на GitHub
   var APP_VERSION = 1; // увеличивайте при каждом новом APK
   if (window.AndroidBridge) {
     fetch('https://raw.githubusercontent.com/ofpeoplesomeone-source/ogren-app-update-/main/version.json', { cache: 'no-store' })
       .then(function(r){ return r.json(); })
       .then(function(v){
-        if (!(v.version > APP_VERSION) || !/^https:\/\/t\.me\//.test(v.url)) return;
+        if (!(v.version > APP_VERSION) || !/^https:\/\/t\.me\//.test(v.url) || skipped() === String(v.version)) return;
         var bar = document.createElement('div');
         bar.id = 'updateBar';
         bar.innerHTML = '<span></span><button type="button" class="btn btn-sm btn-accent"></button>';
         bar.firstChild.textContent = t(1);
         bar.lastChild.textContent = t(11);
         bar.lastChild.onclick = function(){ location.href = v.url; };
+        addSkip(bar, String(v.version));
         document.body.appendChild(bar);
       }).catch(function(){});
     return;
@@ -4940,6 +5009,11 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
   if (!('serviceWorker' in navigator)) return;
   var clicked = false;
   function showBar(worker) {
+    var ch = new MessageChannel();
+    ch.port1.onmessage = function(e){ if (skipped() !== e.data) drawBar(worker, e.data); };
+    worker.postMessage('version', [ch.port2]);
+  }
+  function drawBar(worker, id) {
     if (document.getElementById('updateBar')) return;
     var bar = document.createElement('div');
     bar.id = 'updateBar';
@@ -4947,6 +5021,7 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
     bar.firstChild.textContent = t(1);
     bar.lastChild.textContent = t(2);
     bar.lastChild.onclick = function(){ clicked = true; worker.postMessage('update'); };
+    addSkip(bar, id);
     document.body.appendChild(bar);
   }
   navigator.serviceWorker.addEventListener('controllerchange', function(){ if (clicked) location.reload(); });
