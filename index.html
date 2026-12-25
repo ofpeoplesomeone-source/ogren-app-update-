@@ -5673,7 +5673,7 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
     bar.insertBefore(b, bar.lastChild);
   }
   // Android: сравниваем номер версии с version.json на GitHub
-  var APP_VERSION = 1; // увеличивайте при каждом новом APK
+  var APP_VERSION = 5; // увеличивайте при каждом новом APK
   if (window.AndroidBridge) {
     fetch('https://raw.githubusercontent.com/ofpeoplesomeone-source/ogren-app-update-/main/version.json', { cache: 'no-store' })
       .then(function(r){ return r.json(); })
