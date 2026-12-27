@@ -949,7 +949,7 @@ function shareOnIOS(name, text) {
     <div class="chips" id="quizModes">
       <button class="chip active" id="mode-pic" onclick="setPracticeMode('pic')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Викторина" focusable="false"><circle cx="5" cy="5" r="2.5"/><path d="m3 12 1.8 1.8L8 10"/><circle cx="5" cy="19" r="2.5"/><path d="M11 5h10M11 12h10M11 19h10"/></svg> Викторина</button>
       <button class="chip" id="mode-audio" onclick="setPracticeMode('audio')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Аудио" focusable="false"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg> Аудирование</button>
-      <button class="chip" id="mode-build" onclick="setPracticeMode('build')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Конструктор" focusable="false"><path d="M8 3h3a2 2 0 1 1 4 0h3a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v5a2 2 0 0 1-2 2h-4a2 2 0 1 0-4 0H5a2 2 0 0 1-2-2v-4a2 2 0 1 0 0-4V5a2 2 0 0 1 2-2h3Z"/></svg> Конструктор</button>
+      <button class="chip" id="mode-build" onclick="setPracticeMode('build')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Конструктор" focusable="false"><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="8" y="3" width="8" height="8" rx="1.5"/></svg> Конструктор</button>
     </div>
     <div class="chips" id="quizCats"></div>
     <div class="card" id="practiceBox"></div>
@@ -2204,7 +2204,7 @@ const UI_I18N = {
     transPlaceholder: "Сёз я да ибаре язынъыз… Меселя: мышыкъ, сув",
     modePic: "Сынав",
     modeAudio: "🎧 Динълемек",
-    modeBuild: "Конструктор",
+    modeBuild: "Къурмакъ",
     dictPlaceholder: "Русча, кириллица, латин я да мевзу боюнджа къыдырув...",
     dictAll: "Эписи сёзлер",
     dictFav: "⭐ Сайлангъан",
@@ -2273,7 +2273,7 @@ const UI_I18N = {
     transPlaceholder: "Söz ya da ibare yazıñız… Meselâ: mışıq, suv",
     modePic: "Sınav",
     modeAudio: "🎧 Diñlemek",
-    modeBuild: "Konstruktor",
+    modeBuild: "Qurmaq",
     dictPlaceholder: "Rusça, kirillitsa, latin ya da mevzu boyunça qıdıruv...",
     dictAll: "Episi sözler",
     dictFav: "⭐ Saylanğan",
@@ -2428,6 +2428,7 @@ function uiIcon(name) {
     phonetics:'<path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a9 9 0 0 1 0 11"/>',
     eye:'<path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
     quiz:'<circle cx="5" cy="5" r="2.5"/><path d="m3 12 1.8 1.8L8 10"/><circle cx="5" cy="19" r="2.5"/><path d="M11 5h10M11 12h10M11 19h10"/>',
+    build:'<rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/><rect x="8" y="3" width="8" height="8" rx="1.5"/>',
     export:'<path d="M12 16V4m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
     import:'<path d="M12 4v12m-5-5 5 5 5-5M4 19h16"/>',
     copy:'<rect x="8" y="4" width="12" height="16" rx="2"/><path d="M16 4V3a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h3"/>',
@@ -2501,7 +2502,7 @@ function applyUiLanguage() {
   const mBld = document.getElementById("mode-build");
   if (mPic) mPic.innerHTML = iconLabel("quiz", t.modePic);
   if (mAud) mAud.innerHTML = iconLabel("phonetics", t.modeAudio);
-  if (mBld) mBld.innerHTML = iconLabel("cards", t.modeBuild);
+  if (mBld) mBld.innerHTML = iconLabel("build", t.modeBuild);
 
   const dictSearch = document.getElementById("dictSearch");
   if (dictSearch) dictSearch.placeholder = t.dictPlaceholder;
@@ -5732,9 +5733,9 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
 </style>
 <script>
 var TEST_T = {
-  ru:     {start:'Пройти тест', results:'Результаты теста', saved:'Результат теста сохранен во вкладке Прогресс', pic:'Викторина', audio:'Аудирование', build:'Конструктор', none:'нет результата', correct:'Правильных ответов', stop:'Закрыть тест', next:'Дальше', close:'Закрыть', listen:'Прослушать'},
-  qt_cyr: {start:'Тест кечмек', results:'Тест нетиджелери', saved:'Тест нетиджеси «Прогресс» болюгинде сакъланды', pic:'Викторина', audio:'Динълев', build:'Конструктор', none:'нетидже ёкъ', correct:'Догъру джеваплар', stop:'Тестни къапатмакъ', next:'Иляри', close:'Къапатмакъ', listen:'Динълемек'},
-  qt_lat: {start:'Test keçmek', results:'Test neticeleri', saved:'Test neticesi «Progress» bölüginde saqlandı', pic:'Viktorina', audio:'Diñlev', build:'Konstruktor', none:'netice yoq', correct:'Doğru cevaplar', stop:'Testni qapatmaq', next:'İleri', close:'Qapatmaq', listen:'Diñlemek'}
+  ru:     {start:'Пройти тест', results:'Результаты теста', saved:'Результат теста сохранен во вкладке Прогресс', pic:'Викторина', audio:'Аудирование', build: 'Конструктор', none:'нет результата', correct:'Правильных ответов', stop:'Закрыть тест', next:'Дальше', close:'Закрыть', listen:'Прослушать'},
+  qt_cyr: {start:'Тест кечмек', results:'Тест нетиджелери', saved:'Тест нетиджеси «Прогресс» болюгинде сакъланды', pic:'Викторина', audio:'Динълев', build: 'Къурмакъ', none:'нетидже ёкъ', correct:'Догъру джеваплар', stop:'Тестни къапатмакъ', next:'Иляри', close:'Къапатмакъ', listen:'Динълемек'},
+  qt_lat: {start:'Test keçmek', results:'Test neticeleri', saved:'Test neticesi «Progress» bölüginde saqlandı', pic:'Viktorina', audio:'Diñlev', build: 'Qurmaq', none:'netice yoq', correct:'Doğru cevaplar', stop:'Testni qapatmaq', next:'İleri', close:'Qapatmaq', listen:'Diñlemek'}
 };
 TEST_T.qt_lat.build = 'İbare tizici';
 function testT(){ return TEST_T[getUiLang()] || TEST_T.ru; }
