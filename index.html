@@ -1147,6 +1147,14 @@ function shareOnIOS(name, text) {
       <button class="btn btn-outline btn-sm" id="wordEditImgRemove" type="button" style="display:none;" onclick="clearWordEditImg()">Убрать</button>
       <input id="wordEditImgFile" type="file" accept="image/*" style="display:none;" onchange="onWordEditImgChosen(this)">
     </div>
+    <label id="wordEditAudioLabel">Аудио</label>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;">
+      <button class="btn btn-outline btn-sm" id="wordEditAudioPick" type="button" onclick="document.getElementById('wordEditAudioFile').click()">Выбрать аудио</button>
+      <button class="btn btn-outline btn-sm" id="wordEditAudioRec" type="button" onclick="toggleWordRecording()">Запись</button>
+      <button class="btn btn-outline btn-sm" id="wordEditAudioPlay" type="button" style="display:none;" onclick="playWordEditAudio()">Прослушать</button>
+      <button class="btn btn-outline btn-sm" id="wordEditAudioRemove" type="button" style="display:none;" onclick="clearWordEditAudio()">Убрать</button>
+      <input id="wordEditAudioFile" type="file" accept="audio/*" style="display:none;" onchange="onWordEditAudioChosen(this)">
+    </div>
     <div class="word-editor-actions">
       <button class="btn btn-outline" id="wordEditorCancel" type="button" onclick="closeWordEditor()">Отмена</button>
       <button class="btn btn-success" id="wordEditorSave" type="button" onclick="saveWord()">Сохранить</button>
@@ -1573,7 +1581,8 @@ function cleanProgress(raw) {
       id: Number.isFinite(Number(w.id)) ? Number(w.id) : i + 1,
       cat: String(w.cat || "Мои слова"), cyr: w.cyr, lat: w.lat,
       tr: w.lat, ru: w.ru, ico: String(w.ico || "📘"),
-      ...(w.img ? { img: w.img } : {})
+      ...(w.img ? { img: w.img } : {}),
+      ...(isWordAudio(w.audio) ? { audio: w.audio } : {})
     }));
   p.learned = Array.isArray(p.learned) ? p.learned.map(Number).filter(Number.isFinite) : [];
   p.favs = Array.isArray(p.favs) ? p.favs : [];
@@ -1695,7 +1704,8 @@ if (Array.isArray(state.words) && state.words.length) {
     id: Number.isFinite(Number(w.id)) ? Number(w.id) : i + 1,
     cat: String(w.cat || "Мои слова"), cyr: String(w.cyr), lat: String(w.lat),
     tr: String(w.lat), ru: String(w.ru), ico: String(w.ico || "📘"),
-    ...(typeof w.img === "string" && w.img.startsWith("data:image/") ? { img: w.img } : {})
+    ...(typeof w.img === "string" && w.img.startsWith("data:image/") ? { img: w.img } : {}),
+    ...(isWordAudio(w.audio) ? { audio: w.audio } : {})
   }));
 }
 state.words = WORDS;
@@ -1986,6 +1996,13 @@ let ttsPlayer = null;
 function speak(source, force = false) {
   if (!state.soundEnabled && !force) return;
   if (ttsPlayer) { ttsPlayer.pause(); ttsPlayer = null; }
+  if (source && source.audio) {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    const own = ttsPlayer = new Audio(source.audio);
+    own.playbackRate = state.speed || 1;
+    own.play().catch(() => { if (ttsPlayer === own) speakSynth(source, force); });
+    return;
+  }
   const table = state.speechMode === "sevil" ? window.TTS_AUDIO || {} : {};
   const key = v => String(v || "").replace(/I/g, "ı").replace(/İ/g, "i").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   const src = source && [source.lat, source.tr, source.qCyr, source.cyr].map(v => table[key(v)]).find(v => typeof v === "string");
@@ -3997,6 +4014,8 @@ function runTranslator(saveToHistory = false) {
 
 function speakFromBtn(btn, force = true) {
   if (!btn) return;
+  const own = WORDS.find(w => w.audio && w.cyr === btn.getAttribute("data-speech-cyr"));
+  if (own) { speak(own, force); return; }
   speak({
     cyr: btn.getAttribute("data-speech-cyr") || "",
     tr: btn.getAttribute("data-speech-tr") || ""
@@ -4039,7 +4058,7 @@ function renderPractice() {
       <div style="text-align:center;">
         <div style="font-size:0.78rem; color:var(--muted);">${prompt}</div>
         <div class="word-emoji">${qtToRu ? wordIconHtml({ ico: "❓" }) : wordIconHtml(target)}</div>
-        <div style="font-weight:800; font-size:1.25rem; margin-bottom:10px;">${mainWord}</div>
+        <div style="font-weight:800; font-size:1.85rem; line-height:1.2; margin-bottom:10px;">${mainWord}</div>
       </div>
       <div class="quiz-grid">${options.map(o => {
         const answer = qtToRu ? o.ru : (state.script === "cyr" ? o.cyr : o.lat);
@@ -4148,7 +4167,7 @@ function renderBuilder(box) {
 
   box.innerHTML = `
     <div style="font-size:0.78rem; color:var(--muted);">${UI_I18N[getUiLang()].quizBuildPrompt}</div>
-    <div style="font-size:1.02rem; font-weight:800; margin:4px 0 8px;">«${task.ru}»</div>
+    <div style="font-size:1.45rem; line-height:1.3; font-weight:800; margin:4px 0 8px;">«${task.ru}»</div>
     <div class="builder-zone" id="bZone"></div>
     <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;" id="bPool">
       ${shuffled.map((w, i) => `<button class="word-pill" id="bp-${i}" onclick="pickBuilderWord('${w.replace(/'/g, "\'")}', ${i})">${w}</button>`).join("")}
@@ -4977,6 +4996,84 @@ function hideWordCategorySuggestions() {
   if (panel) { panel.classList.remove("open"); panel.innerHTML = ""; }
 }
 
+// Своё аудио слова: выбор файла и запись с микрофона
+let wordEditAudioData = "", wordRecorder = null, wordRecStream = null, wordRecTimer = 0, wordRecSession = 0, wordRecPending = false;
+const WORD_AUDIO_MAX = 300 * 1024;
+const WORD_AUDIO_T = {
+  ru: { label:"Аудио", pick:"Выбрать аудио", rec:"🎙 Запись", stop:"⏹ Стоп", play:"▶ Прослушать", remove:"Убрать", big:"Файл слишком большой. Выберите запись до 300 КБ.", bad:"Не удалось открыть этот аудиофайл.", mic:"Нет доступа к микрофону. Разрешите приложению запись звука." },
+  qt_cyr: { label:"Аудио", pick:"Аудио сайламакъ", rec:"🎙 Язмакъ", stop:"⏹ Токътатмакъ", play:"▶ Динълемек", remove:"Алып ташламакъ", big:"Файл пек буюк. 300 КБ-гъа къадар язы сайланъыз.", bad:"Бу аудиофайлны ачып олмады.", mic:"Микрофонгъа рухсет ёкъ. Программагъа сес язмагъа изин беринъиз." },
+  qt_lat: { label:"Audio", pick:"Audio saylamaq", rec:"🎙 Yazmaq", stop:"⏹ Toqtatmaq", play:"▶ Diñlemek", remove:"Alıp taşlamaq", big:"Fayl pek büyük. 300 KB-ğa qadar yazı saylañız.", bad:"Bu audiofaylnı açıp olmadı.", mic:"Mikrofonğa ruhset yoq. Programmağa ses yazmağa izin beriñiz." }
+};
+function wordAudioT() { return WORD_AUDIO_T[getUiLang()] || WORD_AUDIO_T.ru; }
+function isWordAudio(a) { return typeof a === "string" && /^data:audio\/[\w.+-]+(;[\w.+-]+=[\w.,+-]+)*;base64,[A-Za-z0-9+\/=]+$/.test(a); }
+function refreshWordEditAudio() {
+  const t = wordAudioT(), el = id => document.getElementById(id);
+  el("wordEditAudioLabel").textContent = t.label;
+  el("wordEditAudioPick").textContent = t.pick;
+  el("wordEditAudioRec").textContent = wordRecorder ? t.stop : t.rec;
+  el("wordEditAudioPlay").textContent = t.play;
+  el("wordEditAudioRemove").textContent = t.remove;
+  el("wordEditAudioPlay").style.display = el("wordEditAudioRemove").style.display = wordEditAudioData && !wordRecorder ? "" : "none";
+}
+function readWordAudio(blob) {
+  const session = wordRecSession;
+  if (blob.size > WORD_AUDIO_MAX) { appAlert(wordAudioT().big); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (session !== wordRecSession) return;
+    const type = (blob.type || "audio/mpeg").replace(/^video\//, "audio/").replace(/\s|"/g, "");
+    const data = "data:" + type + ";base64," + String(reader.result).split("base64,")[1];
+    if (!isWordAudio(data)) { appAlert(wordAudioT().bad); return; }
+    wordEditAudioData = data;
+    refreshWordEditAudio();
+  };
+  reader.readAsDataURL(blob);
+}
+function onWordEditAudioChosen(input) {
+  const file = input.files && input.files[0];
+  if (file) readWordAudio(file);
+  input.value = "";
+}
+function stopWordRecording(discard) {
+  clearTimeout(wordRecTimer);
+  if (discard) { wordRecSession++; if (wordRecorder) wordRecorder.onstop = null; }
+  if (wordRecorder && wordRecorder.state !== "inactive") wordRecorder.stop();
+  if (discard) { if (wordRecStream) wordRecStream.getTracks().forEach(x => x.stop()); wordRecorder = wordRecStream = null; }
+}
+async function toggleWordRecording() {
+  if (wordRecorder) { stopWordRecording(false); return; }
+  if (wordRecPending) return;
+  wordRecPending = true;
+  const session = wordRecSession;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (session !== wordRecSession) { stream.getTracks().forEach(x => x.stop()); return; }
+    wordRecStream = stream;
+    const chunks = [], rec = new MediaRecorder(stream, { audioBitsPerSecond: 32000 });
+    rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach(x => x.stop());
+      wordRecorder = wordRecStream = null;
+      refreshWordEditAudio();
+      if (chunks.length) readWordAudio(new Blob(chunks, { type: rec.mimeType || chunks[0].type || "audio/webm" }));
+    };
+    rec.start();
+    wordRecorder = rec;
+    wordRecTimer = setTimeout(() => stopWordRecording(false), 10000);
+    refreshWordEditAudio();
+  } catch (e) {
+    if (wordRecStream) wordRecStream.getTracks().forEach(x => x.stop());
+    wordRecStream = null;
+    appAlert(wordAudioT().mic);
+  } finally { wordRecPending = false; }
+}
+function playWordEditAudio() {
+  if (ttsPlayer) ttsPlayer.pause();
+  ttsPlayer = new Audio(wordEditAudioData);
+  ttsPlayer.play().catch(() => appAlert(wordAudioT().bad));
+}
+function clearWordEditAudio() { wordEditAudioData = ""; refreshWordEditAudio(); }
+
 // Управление пользовательским словарём
 let wordEditImgData = "";
 function refreshWordEditImg() {
@@ -5034,11 +5131,15 @@ function openWordEditor(id) {
   wordEditImgData = word && isWordPhoto(word) ? word.img : "";
   document.getElementById("wordEditImgFile").value = "";
   refreshWordEditImg();
+  stopWordRecording(true);
+  wordEditAudioData = word && isWordAudio(word.audio) ? word.audio : "";
+  refreshWordEditAudio();
   document.getElementById("wordEditorBackdrop").classList.add("open");
   setTimeout(() => document.getElementById("wordEditCyr").focus(), 30);
 }
 
 function closeWordEditor() {
+  stopWordRecording(true);
   hideWordCategorySuggestions();
   document.getElementById("wordEditorBackdrop").classList.remove("open");
 }
@@ -5058,13 +5159,14 @@ function saveWord() {
     tr: lat,
     cat: document.getElementById("wordEditCat").value.trim() || "Мои слова",
     ico: document.getElementById("wordEditIco").value.trim() || "📘",
-    ...(wordEditImgData ? { img: wordEditImgData } : {})
+    ...(wordEditImgData ? { img: wordEditImgData } : {}),
+    ...(wordEditAudioData ? { audio: wordEditAudioData } : {})
   };
   if (!Array.isArray(state.customCategories)) state.customCategories = [];
   if (!state.customCategories.includes(word.cat)) state.customCategories.push(word.cat);
   const index = WORDS.findIndex(w => w.id === word.id);
   if (index >= 0) WORDS[index] = word; else WORDS.push(word);
-  if (!saveState() && word.img) appAlert("Не хватило памяти устройства: фото не сохранилось. Попробуйте меньшее изображение или удалите ненужные фото.");
+  if (!saveState() && (word.img || word.audio)) appAlert("Не хватило памяти устройства: фото или аудио не сохранились. Удалите ненужные фото и записи.");
   closeWordEditor();
   renderAll();
 }
@@ -5115,7 +5217,7 @@ function importDictionary(event) {
       if (!Array.isArray(incoming) || !incoming.length) throw new Error("empty");
       const cleaned = incoming.map((w, i) => {
         if (!w || !String(w.cyr || "").trim() || !String(w.lat || "").trim() || !String(w.ru || "").trim()) throw new Error("invalid");
-        return { id: i + 1, cat: String(w.cat || "Мои слова"), cyr: String(w.cyr).trim(), lat: String(w.lat).trim(), tr: String(w.tr || w.lat).trim(), ru: String(w.ru).trim(), ico: String(w.ico || "📘"), ...(typeof w.img === "string" && w.img.startsWith("data:image/") ? { img: w.img } : {}) };
+        return { id: i + 1, cat: String(w.cat || "Мои слова"), cyr: String(w.cyr).trim(), lat: String(w.lat).trim(), tr: String(w.tr || w.lat).trim(), ru: String(w.ru).trim(), ico: String(w.ico || "📘"), ...(typeof w.img === "string" && w.img.startsWith("data:image/") ? { img: w.img } : {}), ...(isWordAudio(w.audio) ? { audio: w.audio } : {}) };
       });
       const t = UI_I18N[getUiLang()];
       appDialog({
@@ -5813,7 +5915,7 @@ function closeTest(){ testRun = null; var el = document.getElementById('testScre
 function drawTest(){
   var el = document.getElementById('testScreen'), r = testRun, q = r.items[r.n], t = testT();
   var qt = function(w){ return state.script === 'cyr' ? w.cyr : w.lat; };
-  el.innerHTML = '<div class="ts-box ts-' + r.mode + '"><div class="ts-top">' + t[r.mode] + ' · ' + (r.n + 1) + ' / ' + r.items.length + '</div><div class="card" id="tsCard"></div><button type="button" class="btn btn-outline ts-close" onclick="closeTest()">' + t.stop + '</button></div>';
+  el.innerHTML = '<div class="ts-box ts-' + r.mode + '"><div class="ts-top">' + t[r.mode] + ' · ' + (r.n + 1) + ' / ' + r.items.length + '</div>' + levelFace(10).replace('face-big', 'face-big face-mini') + '<div class="card" id="tsCard"></div><button type="button" class="btn btn-outline ts-close" onclick="closeTest()">' + t.stop + '</button></div>';
   fitTest();
   var card = el.querySelector('#tsCard');
   var add = function(parent, tag, cls, text){ var e = document.createElement(tag); e.className = cls; if (tag === 'button') e.type = 'button'; if (text) e.textContent = text; parent.appendChild(e); return e; };
@@ -5834,13 +5936,13 @@ function drawTest(){
   var hint = '<div style="font-size:.78rem;color:var(--muted)">';
   if (r.mode === 'audio') {
     head.innerHTML = hint + ui.quizAudioPrompt + '</div>';
-    var play = add(head, 'button', 'btn btn-accent', t.listen); play.style.margin = '8px 0 12px';
+    var play = add(head, 'button', 'btn btn-accent listen-btn'); play.innerHTML = iconLabel('sound', ui.quizAudioButton); play.style.margin = '8px 0 12px';
     play.onclick = function(){ speakWordById(q.word.id, true); };
     setTimeout(function(){ if (testRun === r && r.items[r.n] === q) speak(q.word); }, 220);
   } else {
     head.innerHTML = hint + (r.toQt ? ui.quizChooseQt : ui.quizChooseRu) + '</div>'
       + '<div class="word-emoji">' + wordIconHtml(r.toQt ? q.word : { ico: '❓' }) + '</div>'
-      + '<div style="font-weight:800;font-size:1.25rem;margin-bottom:10px">' + (r.toQt ? q.word.ru : qt(q.word)) + '</div>';
+      + '<div style="font-weight:800;font-size:1.85rem;line-height:1.2;margin-bottom:10px">' + (r.toQt ? q.word.ru : qt(q.word)) + '</div>';
   }
   var list = add(card, 'div', r.mode === 'pic' ? 'quiz-grid' : '');
   q.options.forEach(function(o){
@@ -5978,12 +6080,20 @@ renderPractice();
 <style>#wordEditTrLabel, #wordEditTr { display: none !important; }</style>
 <!-- bigger-flashcard -->
 <style>
-#sec-cards #flashcardBox.flashcard .word-emoji, #sec-cards #flashcardPreview .word-emoji { width: clamp(118px, min(42vw, 23vh), 196px) !important; height: clamp(118px, min(42vw, 23vh), 196px) !important; font-size: clamp(4.7rem, min(25vw, 13vh), 7.3rem) !important; }
+#sec-cards #flashcardBox.flashcard .word-emoji, #sec-cards #flashcardPreview .word-emoji { width: clamp(100px, min(36vw, 20vh), 168px) !important; height: clamp(100px, min(36vw, 20vh), 168px) !important; font-size: clamp(4rem, min(21vw, 11vh), 6.2rem) !important; }
 #sec-cards #flashcardBox.flashcard .word-emoji .emoji-img, #sec-cards #flashcardPreview .word-emoji .emoji-img { width: 76%; height: 76%; }
 #sec-cards #flashcardBox.flashcard:not(.no-image) .word-main, #sec-cards #flashcardPreview:not(.no-image) .word-main { font-size: clamp(1.75rem, min(8.8vw, 4.9vh), 2.6rem) !important; overflow-wrap: break-word !important; }
 #sec-cards #flashcardBox.flashcard:not(.no-image) .word-alt, #sec-cards #flashcardPreview:not(.no-image) .word-alt { font-size: clamp(1.08rem, min(4.9vw, 2.75vh), 1.4rem) !important; }
 #sec-cards #flashcardBox.flashcard:not(.no-image) .word-ru, #sec-cards #flashcardPreview:not(.no-image) .word-ru { font-size: clamp(1.08rem, min(4.9vw, 2.75vh), 1.4rem) !important; padding: 8px 12px !important; }
 #sec-cards #flashcardBox .card-body-center { min-height: 0; overflow-y: auto; }
+</style>
+<!-- bigger-test-text -->
+<style>
+#sec-practice #practiceBox > .quiz-opt { font-size: 1.15rem; line-height: 1.25; }
+#testScreen .listen-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: auto; min-width: 150px; padding: 10px 22px; }
+#testScreen .listen-btn svg { width: 40px !important; height: 40px !important; margin: 0 !important; }
+#testScreen .word-pill { font-size: 1.1rem; min-height: 48px; padding: 10px 15px; }
+#testScreen .face-big.face-mini { width: 64px; height: 64px; display: block; flex: 0 0 auto; margin: -6px auto 8px; }
 </style>
 </body>
 </html>
