@@ -1554,6 +1554,39 @@ const DEFAULT_STATE = {
   customCategories: []
 };
 
+// Проверка данных из файла, кода или памяти: только обычный текст, без HTML
+function cleanData(v, key) {
+  if (typeof v === "string") {
+    if (key === "img") return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : "";
+    return v.replace(/[<>\\`]/g, "").replace(/"/g, "”").replace(/'/g, "’");
+  }
+  if (Array.isArray(v)) return v.map(x => cleanData(x));
+  if (v && typeof v === "object") {
+    const o = {};
+    Object.keys(v).forEach(k => { if (k !== "__proto__") o[k] = cleanData(v[k], k); });
+    return o;
+  }
+  return v;
+}
+function cleanProgress(raw) {
+  const p = cleanData(raw);
+  const ok = x => typeof x === "string" && x.trim();
+  p.words = (Array.isArray(p.words) ? p.words : [])
+    .filter(w => w && ok(w.cyr) && ok(w.lat) && ok(w.ru))
+    .map((w, i) => ({
+      id: Number.isFinite(Number(w.id)) ? Number(w.id) : i + 1,
+      cat: String(w.cat || "Мои слова"), cyr: w.cyr, lat: w.lat,
+      tr: String(w.tr || w.lat), ru: w.ru, ico: String(w.ico || "📘"),
+      ...(w.img ? { img: w.img } : {})
+    }));
+  p.learned = Array.isArray(p.learned) ? p.learned.map(Number).filter(Number.isFinite) : [];
+  p.favs = Array.isArray(p.favs) ? p.favs : [];
+  p.streak = Number.isFinite(p.streak) ? p.streak : 0;
+  p.bestStreak = Number.isFinite(p.bestStreak) ? p.bestStreak : 0;
+  p.customCategories = Array.isArray(p.customCategories) ? p.customCategories.filter(ok) : [];
+  return p;
+}
+
 function loadState() {
   try {
     const raw = JSON.parse(localStorage.getItem("qt_state_android_v1") || localStorage.getItem("qt_state_v2") || "null");
@@ -1651,7 +1684,7 @@ try {
 } catch (e) {}
 // Пользовательский словарь хранится вместе с состоянием приложения.
 if (Array.isArray(state.words) && state.words.length) {
-  WORDS = state.words.filter(w => w && typeof w === "object" && w.cyr && w.lat && w.ru).map((w, i) => ({
+  WORDS = cleanData(state.words).filter(w => w && typeof w === "object" && w.cyr && w.lat && w.ru).map((w, i) => ({
     id: Number.isFinite(Number(w.id)) ? Number(w.id) : i + 1,
     cat: String(w.cat || "Мои слова"), cyr: String(w.cyr), lat: String(w.lat),
     tr: String(w.tr || w.lat), ru: String(w.ru), ico: String(w.ico || "📘"),
@@ -2615,7 +2648,6 @@ function renderCatChips() {
 function selectCat(c) {
   currentCat = c;
   cardIndex = 0;
-  showRu = false;
   isAnimatingCard = false;
   renderCatChips();
   renderCard({ instant: true });
@@ -2903,7 +2935,6 @@ function runSequentialCardTransition(delta, currentX = 0) {
 
   window.setTimeout(() => {
     cardIndex = (cardIndex + delta + list.length) % list.length;
-    showRu = false;
     renderCard({ instant: true });
     const newBox = document.getElementById("flashcardBox");
     if (!newBox) { isAnimatingCard = false; return; }
@@ -5073,7 +5104,7 @@ function importDictionary(event) {
   reader.onload = function(e) {
     try {
       const parsed = JSON.parse(e.target.result);
-      const incoming = Array.isArray(parsed) ? parsed : parsed && parsed.words;
+      const incoming = cleanData(Array.isArray(parsed) ? parsed : parsed && parsed.words);
       if (!Array.isArray(incoming) || !incoming.length) throw new Error("empty");
       const cleaned = incoming.map((w, i) => {
         if (!w || !String(w.cyr || "").trim() || !String(w.lat || "").trim() || !String(w.ru || "").trim()) throw new Error("invalid");
@@ -5186,6 +5217,7 @@ function importCode() {
   try {
     const parsed = JSON.parse(decodeURIComponent(atob(val)));
     if (parsed && Array.isArray(parsed.learned)) {
+      Object.assign(parsed, cleanProgress(parsed));
       if (Array.isArray(parsed.words) && parsed.words.length) WORDS = parsed.words;
       state = {
         ...DEFAULT_STATE,
@@ -5217,6 +5249,7 @@ function importFile(event) {
     try {
       const parsed = JSON.parse(e.target.result);
       if (parsed && Array.isArray(parsed.learned)) {
+      Object.assign(parsed, cleanProgress(parsed));
         if (Array.isArray(parsed.words) && parsed.words.length) WORDS = parsed.words;
         state = {
           ...DEFAULT_STATE,
@@ -5931,6 +5964,45 @@ renderPractice();
 })();
 </script>
 <script src="audio/list.js"></script>
+<!-- portrait-only -->
+<style>
+#rotateLock { display: none; position: fixed; inset: 0; z-index: 2147483647; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center; background: #0a3d62; color: #fff; font-size: 1.15rem; font-weight: 800; touch-action: none; }
+#rotateLock.show { display: flex; }
+#rotateLock span { font-size: 3rem; }
+</style>
+<div id="rotateLock" role="alert"><span aria-hidden="true">📱</span>Поверните телефон вертикально</div>
+<script>
+(function(){
+  var box = document.getElementById('rotateLock');
+  var touch = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  if (!touch) return;
+  function lock(){
+    try { var p = screen.orientation.lock('portrait'); if (p) p.catch(function(){}); } catch (e) {}
+  }
+  function check(){
+    // положение самого устройства, а не окна: клавиатура не даёт ложных срабатываний
+    var o = screen.orientation, land;
+    if (o && o.type) land = o.type.indexOf('landscape') === 0;
+    else land = Math.abs(window.orientation || 0) === 90;
+    box.classList.toggle('show', land);
+  }
+  if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener('change', check);
+  window.addEventListener('orientationchange', check);
+  window.addEventListener('resize', check);
+  lock(); check();
+})();
+</script>
+<!-- ios-bottom-gap -->
+<style>
+@supports (-webkit-touch-callout: none) {
+  :root { --safe-b: max(0px, calc(env(safe-area-inset-bottom, 0px) - 18px)); }
+  nav.bottom-nav { height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: calc(4px + var(--safe-b)); }
+  .container { bottom: calc(var(--nav-h) + var(--safe-b)); }
+  #dictAlphabet.vertical-nav { bottom: calc(var(--nav-h, 60px) + var(--safe-b) + 6px); }
+  /* iOS с экрана «Домой»: окно бывает короче экрана на высоту строки состояния */
+  @media (display-mode: standalone) { html { min-height: calc(100% + env(safe-area-inset-top, 0px)); } }
+}
+</style>
 </body>
 </html>
 
