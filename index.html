@@ -946,10 +946,10 @@ function shareOnIOS(name, text) {
 
   <!-- 3. ПРАКТИКА -->
   <div id="sec-practice" class="section">
-    <div class="chips">
-      <button class="chip active" id="mode-pic" onclick="setPracticeMode('pic')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Изображение" focusable="false"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg> Викторина</button>
+    <div class="chips" id="quizModes">
+      <button class="chip active" id="mode-pic" onclick="setPracticeMode('pic')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Викторина" focusable="false"><circle cx="5" cy="5" r="2.5"/><path d="m3 12 1.8 1.8L8 10"/><circle cx="5" cy="19" r="2.5"/><path d="M11 5h10M11 12h10M11 19h10"/></svg> Викторина</button>
       <button class="chip" id="mode-audio" onclick="setPracticeMode('audio')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Аудио" focusable="false"><path d="M3 13v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg> Аудирование</button>
-      <button class="chip" id="mode-build" onclick="setPracticeMode('build')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Конструктор" focusable="false"><path d="M8 3h3a2 2 0 1 1 4 0h3a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v5a2 2 0 0 1-2 2h-4a2 2 0 1 0-4 0H5a2 2 0 0 1-2-2v-4a2 2 0 1 0 0-4V5a2 2 0 0 1 2-2h3Z"/></svg> Конструктор фраз</button>
+      <button class="chip" id="mode-build" onclick="setPracticeMode('build')"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Конструктор" focusable="false"><path d="M8 3h3a2 2 0 1 1 4 0h3a2 2 0 0 1 2 2v3a2 2 0 1 0 0 4v5a2 2 0 0 1-2 2h-4a2 2 0 1 0-4 0H5a2 2 0 0 1-2-2v-4a2 2 0 1 0 0-4V5a2 2 0 0 1 2-2h3Z"/></svg> Конструктор</button>
     </div>
     <div class="chips" id="quizCats"></div>
     <div class="card" id="practiceBox"></div>
@@ -1035,16 +1035,11 @@ function shareOnIOS(name, text) {
 
     <div class="card">
       <h2 id="statsExportTitle">Экспорт и импорт прогресса</h2>
-      <p id="statsExportDesc" style="font-size:0.8rem; color:var(--muted); margin-top:0;">Сохраните код или файл, чтобы перенести выученные слова и избранное на другое устройство.</p>
+      <p id="statsExportDesc" style="font-size:0.8rem; color:var(--muted); margin-top:0;">Сохраните файл JSON, чтобы перенести выученные слова и избранное на другое устройство.</p>
       <div style="display:flex; gap:8px; margin-bottom:8px;">
-        <button class="btn btn-sm" style="flex:1" id="statsCopyCode" onclick="exportCode()"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Копировать" focusable="false"><rect x="8" y="4" width="12" height="16" rx="2"/><path d="M16 4V3a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h3"/></svg> Копировать код</button>
-        <button class="btn btn-outline btn-sm" style="flex:1" id="statsDownloadJson" onclick="exportFile()"><svg class="btn-icon-svg" viewBox="0 0 24 24" role="img" aria-label="Сохранить" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg> Скачать JSON</button>
-      </div>
-      <input type="text" id="importInput" placeholder="Вставьте код прогресса сюда...">
-      <div style="display:flex; gap:8px; margin-top:8px;">
-        <button class="btn btn-success btn-sm" style="flex:1" id="statsLoadCode" onclick="importCode()">Загрузить код</button>
+        <button class="btn btn-outline btn-sm" style="flex:1" id="statsDownloadJson" onclick="exportFile()"><svg class="btn-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg> Экспорт</button>
         <label class="btn btn-outline btn-sm" style="flex:1; cursor:pointer;">
-          <span id="statsFromFile"><svg class="btn-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 19h16"/></svg> Из файла</span> <input type="file" accept=".json" style="display:none" onchange="importFile(event)">
+          <span id="statsFromFile"><svg class="btn-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-5-5 5 5 5-5M4 19h16"/></svg> Импорт</span> <input type="file" accept=".json" style="display:none" onchange="importFile(event)">
         </label>
       </div>
       <div id="ioMsg" class="toast-msg"></div>
@@ -2140,7 +2135,7 @@ const UI_I18N = {
     phEx4: "Сонъра / Soñra [soñra] — Потом, после",
     modePic: "Викторина",
     modeAudio: "Аудирование",
-    modeBuild: "Конструктор фраз",
+    modeBuild: "Конструктор",
     dictPlaceholder: "Поиск по-русски, кириллице, латинице или теме...",
     dictAll: "Все слова",
     dictFav: "⭐ Избранное",
@@ -2170,7 +2165,7 @@ const UI_I18N = {
     quizReset: "Сброс",
     quizNoWords: "В этой категории пока нет слов.",
     dictManage: "⚙️ Управление категориями", dictHideManage: "✕ Скрыть управление категориями", dictCategoriesTitle: "Категории слов", dictNewCategory: "Название новой категории", dictCategoryCount: "слов", dictRenameCategory: "Переименовать категорию", dictDeleteCategory: "Удалить категорию", dictNoCategories: "Категорий пока нет.", dictSortOriginal: "Сначала старые", dictSortNewest: "Сначала новые", dictSortRu: "По алфавиту (русские слова)", dictSortQt: "По алфавиту (крымскотатарские слова)", dictAllCategories: "Все категории", dictCategoryFilter: "Фильтр по категории", dictSortLabel: "Сортировка слов",
-    statsExportTitle: "Экспорт и импорт прогресса", statsExportDesc: "Сохраните код или файл, чтобы перенести выученные слова и избранное на другое устройство.", statsCopyCode: "Копировать код", statsDownloadJson: "Скачать JSON", statsImportPlaceholder: "Вставьте код прогресса сюда...", statsLoadCode: "Загрузить код", statsFromFile: "Из файла", statsReset: "Сбросить весь прогресс", statsResetConfirm: "Вы уверены, что хотите сбросить весь прогресс и избранное?", statsResetYes: "Да, сбросить", cancel: "Отмена", editorNew:"Новое слово", editorEdit:"Редактировать слово", editorCyr:"Кириллица *", editorLat:"Латиница *", editorRu:"Перевод на русский *", editorTr:"Транскрипция", editorCat:"Категория", editorCatPlaceholder:"Выберите или введите категорию", editorEmoji:"Эмодзи", editorPhoto:"Своя картинка", editorPhotoPick:"Выбрать фото", editorPhotoRemove:"Убрать", editorCancel:"Отмена", editorSave:"Сохранить", editorRequired:"Заполните обязательные поля: кириллица, латиница и перевод.", editorNewCategoryHint:"Новая категория — сохранится при добавлении слова", alertEnterCategory:"Введите название категории.", alertCategoryExists:"Такая категория уже существует.", alertEmptyCategory:"Название категории не может быть пустым.", alertDeleteCategory:"Удалить категорию «{name}»? {details}", alertDeleteCategoryWords:"Также будут безвозвратно удалены все {count} слов(а) из этой категории.", alertCategoryNoWords:"Слова в ней отсутствуют.", alertDeleteWord:"Удалить слово «{word}»?", alertImportDict:"Импортировать {count} слов? Текущий словарь будет заменён.", alertImported:"Импортировано слов: {count}.", alertImportFailed:"Не удалось импортировать словарь. Проверьте JSON и обязательные поля cyr, lat, ru.", progressCopied:"✔ Код прогресса скопирован в буфер обмена!", progressCopiedShort:"✔ Код прогресса скопирован!", progressCopyFallback:"Скопируйте код из поля ниже.", progressPasteCode:"Введите код прогресса.", progressRestored:"✔ Прогресс успешно восстановлен!", progressInvalid:"✖ Неверный код.", progressLoaded:"✔ Прогресс загружен из файла!", progressReadError:"✖ Не удалось прочитать JSON-файл.", progressResetDone:"Прогресс сброшен." 
+    statsExportTitle: "Экспорт и импорт прогресса", statsExportDesc: "Сохраните файл JSON, чтобы перенести выученные слова и избранное на другое устройство.", statsCopyCode: "Копировать код", statsDownloadJson: "Экспорт", statsImportPlaceholder: "Вставьте код прогресса сюда...", statsLoadCode: "Загрузить код", statsFromFile: "Импорт", statsReset: "Сбросить весь прогресс", statsResetConfirm: "Вы уверены, что хотите сбросить весь прогресс и избранное?", statsResetYes: "Да, сбросить", cancel: "Отмена", editorNew:"Новое слово", editorEdit:"Редактировать слово", editorCyr:"Кириллица *", editorLat:"Латиница *", editorRu:"Перевод на русский *", editorTr:"Транскрипция", editorCat:"Категория", editorCatPlaceholder:"Выберите или введите категорию", editorEmoji:"Эмодзи", editorPhoto:"Своя картинка", editorPhotoPick:"Выбрать фото", editorPhotoRemove:"Убрать", editorCancel:"Отмена", editorSave:"Сохранить", editorRequired:"Заполните обязательные поля: кириллица, латиница и перевод.", editorNewCategoryHint:"Новая категория — сохранится при добавлении слова", alertEnterCategory:"Введите название категории.", alertCategoryExists:"Такая категория уже существует.", alertEmptyCategory:"Название категории не может быть пустым.", alertDeleteCategory:"Удалить категорию «{name}»? {details}", alertDeleteCategoryWords:"Также будут безвозвратно удалены все {count} слов(а) из этой категории.", alertCategoryNoWords:"Слова в ней отсутствуют.", alertDeleteWord:"Удалить слово «{word}»?", alertImportDict:"Импортировать {count} слов? Текущий словарь будет заменён.", alertImported:"Импортировано слов: {count}.", alertImportFailed:"Не удалось импортировать словарь. Проверьте JSON и обязательные поля cyr, lat, ru.", progressCopied:"✔ Код прогресса скопирован в буфер обмена!", progressCopiedShort:"✔ Код прогресса скопирован!", progressCopyFallback:"Скопируйте код из поля ниже.", progressPasteCode:"Введите код прогресса.", progressRestored:"✔ Прогресс успешно восстановлен!", progressInvalid:"✖ Неверный код.", progressLoaded:"✔ Прогресс загружен из файла!", progressReadError:"✖ Не удалось прочитать JSON-файл.", progressResetDone:"Прогресс сброшен." 
   },
   qt_cyr: {
     nav: ["Картлар", "Терджиме", "Тестлер", "Диалоглар", "Лугъат", "Прогресс"],
@@ -2209,7 +2204,7 @@ const UI_I18N = {
     transPlaceholder: "Сёз я да ибаре язынъыз… Меселя: мышыкъ, сув",
     modePic: "Сынав",
     modeAudio: "🎧 Динълемек",
-    modeBuild: "🧩 Ибаре къурмакъ",
+    modeBuild: "Конструктор",
     dictPlaceholder: "Русча, кириллица, латин я да мевзу боюнджа къыдырув...",
     dictAll: "Эписи сёзлер",
     dictFav: "⭐ Сайлангъан",
@@ -2239,7 +2234,7 @@ const UI_I18N = {
     quizReset: "Сыфырламакъ",
     quizNoWords: "Бу категорияда азыр сёз ёкъ.",
     dictManage: "⚙️ Категорияларны идаре этмек", dictHideManage: "✕ Идарени гизлемек", dictCategoriesTitle: "Сёз категориялары", dictNewCategory: "Янъы категориянынъ ады", dictCategoryCount: "сёз", dictRenameCategory: "Категориянынъ адыны денъиштирмек", dictDeleteCategory: "Категорияны силмек", dictNoCategories: "Эле категория ёкъ.", dictSortOriginal: "Эскилер эвель", dictSortNewest: "Энъ янъылар эвель", dictSortRu: "Элифбе боюнджа (рус сёзлери)", dictSortQt: "Элифбе боюнджа (къырымтатар сёзлери)", dictAllCategories: "Эписи категориялар", dictCategoryFilter: "Категория бойынша сайлав", dictSortLabel: "Сёзлерни тертиплемек",
-    statsExportTitle: "Прогресни экспорт ве импорт этмек", statsExportDesc: "Огренильген сёзлер ве сайлангъанларны дигер джиһазгъа кечирмек ичюн кодны я да файлны сакъланъыз.", statsCopyCode: "Кодны къопияламакъ", statsDownloadJson: "JSON-индирмек", statsImportPlaceholder: "Прогресс кодыны бу ерге къойынъыз...", statsLoadCode: "Кодны юклемек", statsFromFile: "Файлдан", statsReset: "Бутюн прогресни сыфырламакъ", statsResetConfirm: "Бутюн прогрес ве сайлангъанлар сыфырлансынмы?", statsResetYes: "Эбет, сыфырламакъ", cancel: "Ваз кечмек", editorNew:"Янъы сёз", editorEdit:"Сёзни тилькимек", editorCyr:"Кириллица *", editorLat:"Латиница *", editorRu:"Русча терджиме *", editorTr:"Транскрипция", editorCat:"Категория", editorCatPlaceholder:"Категорияны сайланъыз я да язынъыз", editorEmoji:"Эмодзи", editorPhoto:"Оьз ресим", editorPhotoPick:"Ресим сайламакъ", editorPhotoRemove:"Чыкъармакъ", editorCancel:"Ваз кечмек", editorSave:"Сакъламакъ", editorRequired:"Меджбурий сааларны толдурунъыз: кириллица, латиница ве терджиме.", editorNewCategoryHint:"Янъы категория — сёз къошкъанда сакъланачакъ", alertEnterCategory:"Категориянынъ адыны язынъыз.", alertCategoryExists:"Бу категория эки кере бар.", alertEmptyCategory:"Категориянынъ ады бош оламаз.", alertDeleteCategory:"«{name}» категориясыны силмек? {details}", alertDeleteCategoryWords:"Бу категориядаки {count} сёз де къайтарылмаздан силенип кетеджек.", alertCategoryNoWords:"Бу категорияда сёз ёкъ.", alertDeleteWord:"«{word}» сёзюни силмек?", alertImportDict:"{count} сёз импорт этильсинми? Мевджут лугъат денъиштириледжек.", alertImported:"Импорт этильген сёзлер: {count}.", alertImportFailed:"Лугъат импорт этильмеди. JSON ве cyr, lat, ru сааларын текширинъиз.", progressCopied:"✔ Прогресс коды алмашув буферине къопияланды!", progressCopiedShort:"✔ Прогресс коды къопияланды!", progressCopyFallback:"Кодны ашагъыдаки саага къопияланъыз.", progressPasteCode:"Прогресс кодыны язынъыз.", progressRestored:"✔ Прогресс мувафакъиетнен къайтарылды!", progressInvalid:"✖ Код догъру дегиль.", progressLoaded:"✔ Прогресс файлдан юкленди!", progressReadError:"✖ JSON файлы окъулмады.", progressResetDone:"Прогресс сыфырланды."
+    statsExportTitle: "Прогресни экспорт ве импорт этмек", statsExportDesc: "Огренильген сёзлер ве сайлангъанларны дигер джиһазгъа кечирмек ичюн JSON файлыны сакъланъыз.", statsCopyCode: "Кодны къопияламакъ", statsDownloadJson: "Экспорт", statsImportPlaceholder: "Прогресс кодыны бу ерге къойынъыз...", statsLoadCode: "Кодны юклемек", statsFromFile: "Импорт", statsReset: "Бутюн прогресни сыфырламакъ", statsResetConfirm: "Бутюн прогрес ве сайлангъанлар сыфырлансынмы?", statsResetYes: "Эбет, сыфырламакъ", cancel: "Ваз кечмек", editorNew:"Янъы сёз", editorEdit:"Сёзни тилькимек", editorCyr:"Кириллица *", editorLat:"Латиница *", editorRu:"Русча терджиме *", editorTr:"Транскрипция", editorCat:"Категория", editorCatPlaceholder:"Категорияны сайланъыз я да язынъыз", editorEmoji:"Эмодзи", editorPhoto:"Оьз ресим", editorPhotoPick:"Ресим сайламакъ", editorPhotoRemove:"Чыкъармакъ", editorCancel:"Ваз кечмек", editorSave:"Сакъламакъ", editorRequired:"Меджбурий сааларны толдурунъыз: кириллица, латиница ве терджиме.", editorNewCategoryHint:"Янъы категория — сёз къошкъанда сакъланачакъ", alertEnterCategory:"Категориянынъ адыны язынъыз.", alertCategoryExists:"Бу категория эки кере бар.", alertEmptyCategory:"Категориянынъ ады бош оламаз.", alertDeleteCategory:"«{name}» категориясыны силмек? {details}", alertDeleteCategoryWords:"Бу категориядаки {count} сёз де къайтарылмаздан силенип кетеджек.", alertCategoryNoWords:"Бу категорияда сёз ёкъ.", alertDeleteWord:"«{word}» сёзюни силмек?", alertImportDict:"{count} сёз импорт этильсинми? Мевджут лугъат денъиштириледжек.", alertImported:"Импорт этильген сёзлер: {count}.", alertImportFailed:"Лугъат импорт этильмеди. JSON ве cyr, lat, ru сааларын текширинъиз.", progressCopied:"✔ Прогресс коды алмашув буферине къопияланды!", progressCopiedShort:"✔ Прогресс коды къопияланды!", progressCopyFallback:"Кодны ашагъыдаки саага къопияланъыз.", progressPasteCode:"Прогресс кодыны язынъыз.", progressRestored:"✔ Прогресс мувафакъиетнен къайтарылды!", progressInvalid:"✖ Код догъру дегиль.", progressLoaded:"✔ Прогресс файлдан юкленди!", progressReadError:"✖ JSON файлы окъулмады.", progressResetDone:"Прогресс сыфырланды."
   },
   qt_lat: {
     nav: ["Kartlar", "Tercime", "Testler", "Dialoglar", "Luğat", "Progress"],
@@ -2278,7 +2273,7 @@ const UI_I18N = {
     transPlaceholder: "Söz ya da ibare yazıñız… Meselâ: mışıq, suv",
     modePic: "Sınav",
     modeAudio: "🎧 Diñlemek",
-    modeBuild: "🧩 İbare qurmaq",
+    modeBuild: "Konstruktor",
     dictPlaceholder: "Rusça, kirillitsa, latin ya da mevzu boyunça qıdıruv...",
     dictAll: "Episi sözler",
     dictFav: "⭐ Saylanğan",
@@ -2308,7 +2303,7 @@ const UI_I18N = {
     quizReset: "Sıfırlamaq",
     quizNoWords: "Bu kategoriyada şimdilik söz yoq.",
     dictManage: "⚙️ Kategoriyalarnı idare etmek", dictHideManage: "✕ İdare panelini gizlemek", dictCategoriesTitle: "Söz kategoriyaları", dictNewCategory: "Yañı kategoriyanıñ adı", dictCategoryCount: "söz", dictRenameCategory: "Kategoriyanıñ adını deñiştirmek", dictDeleteCategory: "Kategoriyanı silmek", dictNoCategories: "Şimdilik kategori yoq.", dictSortOriginal: "Eskiler evel", dictSortNewest: "Eñ yañılar evel", dictSortRu: "Rus sözleriniñ elifbesi boyunca", dictSortQt: "Qırımtatar sözleriniñ elifbesi boyunca", dictAllCategories: "Episi kategoriyalar", dictCategoryFilter: "Kategoriya boyunça saylav", dictSortLabel: "Sözlerni tertiplemek",
-    statsExportTitle: "Progressni eksport ve import etmek", statsExportDesc: "Ögrenilgen sözler ve saylanğanlarnı başqa cihazğa köçürmek içün kod ya da faylnı saqlañız.", statsCopyCode: "Kodnı kopiyalamaq", statsDownloadJson: "JSON indirmek", statsImportPlaceholder: "Progress kodını mında yapıştırıñız...", statsLoadCode: "Kodnı yüklemek", statsFromFile: "Fayldan", statsReset: "Bütün progressni sıfırlamaq", statsResetConfirm: "Bütün progress ve saylanğanlar sıfırlansınmı?", statsResetYes: "Ebet, sıfırlamaq", cancel: "Vazgeçmek", editorNew:"Yañı söz", editorEdit:"Sözni deñiştirmek", editorCyr:"Kirillitsa *", editorLat:"Latinitsa *", editorRu:"Rusça tercime *", editorTr:"Transkripsiya", editorCat:"Kategoriya", editorCatPlaceholder:"Kategoriyanı saylañız ya da yazıñız", editorEmoji:"Emoji", editorPhoto:"Öz resim", editorPhotoPick:"Resim saylamaq", editorPhotoRemove:"Çıqarmaq", editorCancel:"Vazgeçmek", editorSave:"Saqlamaq", editorRequired:"Mecburiy saalarnı toldırıñız: kirillitsa, latinitsa ve tercime.", editorNewCategoryHint:"Yañı kategoriya — söz qoşılğanda saqlanır", alertEnterCategory:"Kategoriyanıñ adını yazıñız.", alertCategoryExists:"Bu kategoriya zaten bar.", alertEmptyCategory:"Kategoriyanıñ adı boş olamaz.", alertDeleteCategory:"«{name}» kategoriyasını silmek? {details}", alertDeleteCategoryWords:"Bu kategoriyadaki {count} söz de qaytarılmadan silinecek.", alertCategoryNoWords:"Bu kategoriyada söz yoq.", alertDeleteWord:"«{word}» sözni silmek?", alertImportDict:"{count} söz import etilsinmi? Mevcut luğat deñiştirilecek.", alertImported:"İmport etilgen sözler: {count}.", alertImportFailed:"Luğat import etilmedi. JSON ve cyr, lat, ru saalarını teşkeriñiz.", progressCopied:"✔ Progress kodı alışuv buferine kopiyalandı!", progressCopiedShort:"✔ Progress kodı kopiyalandı!", progressCopyFallback:"Kodnı aşağıdaki saadan kopiyalañız.", progressPasteCode:"Progress kodını yazıñız.", progressRestored:"✔ Progress muvafaqiyetnen qaytarıldı!", progressInvalid:"✖ Kod doğru degil.", progressLoaded:"✔ Progress fayldan yüklendi!", progressReadError:"✖ JSON faylı oqulmadı.", progressResetDone:"Progress sıfırlandı."
+    statsExportTitle: "Progressni eksport ve import etmek", statsExportDesc: "Ögrenilgen sözler ve saylanğanlarnı başqa cihazğa köçürmek içün JSON faylını saqlañız.", statsCopyCode: "Kodnı kopiyalamaq", statsDownloadJson: "Eksport", statsImportPlaceholder: "Progress kodını mında yapıştırıñız...", statsLoadCode: "Kodnı yüklemek", statsFromFile: "Import", statsReset: "Bütün progressni sıfırlamaq", statsResetConfirm: "Bütün progress ve saylanğanlar sıfırlansınmı?", statsResetYes: "Ebet, sıfırlamaq", cancel: "Vazgeçmek", editorNew:"Yañı söz", editorEdit:"Sözni deñiştirmek", editorCyr:"Kirillitsa *", editorLat:"Latinitsa *", editorRu:"Rusça tercime *", editorTr:"Transkripsiya", editorCat:"Kategoriya", editorCatPlaceholder:"Kategoriyanı saylañız ya da yazıñız", editorEmoji:"Emoji", editorPhoto:"Öz resim", editorPhotoPick:"Resim saylamaq", editorPhotoRemove:"Çıqarmaq", editorCancel:"Vazgeçmek", editorSave:"Saqlamaq", editorRequired:"Mecburiy saalarnı toldırıñız: kirillitsa, latinitsa ve tercime.", editorNewCategoryHint:"Yañı kategoriya — söz qoşılğanda saqlanır", alertEnterCategory:"Kategoriyanıñ adını yazıñız.", alertCategoryExists:"Bu kategoriya zaten bar.", alertEmptyCategory:"Kategoriyanıñ adı boş olamaz.", alertDeleteCategory:"«{name}» kategoriyasını silmek? {details}", alertDeleteCategoryWords:"Bu kategoriyadaki {count} söz de qaytarılmadan silinecek.", alertCategoryNoWords:"Bu kategoriyada söz yoq.", alertDeleteWord:"«{word}» sözni silmek?", alertImportDict:"{count} söz import etilsinmi? Mevcut luğat deñiştirilecek.", alertImported:"İmport etilgen sözler: {count}.", alertImportFailed:"Luğat import etilmedi. JSON ve cyr, lat, ru saalarını teşkeriñiz.", progressCopied:"✔ Progress kodı alışuv buferine kopiyalandı!", progressCopiedShort:"✔ Progress kodı kopiyalandı!", progressCopyFallback:"Kodnı aşağıdaki saadan kopiyalañız.", progressPasteCode:"Progress kodını yazıñız.", progressRestored:"✔ Progress muvafaqiyetnen qaytarıldı!", progressInvalid:"✖ Kod doğru degil.", progressLoaded:"✔ Progress fayldan yüklendi!", progressReadError:"✖ JSON faylı oqulmadı.", progressResetDone:"Progress sıfırlandı."
   }
 };
 
@@ -2432,6 +2427,7 @@ function uiIcon(name) {
     image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/>',
     phonetics:'<path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2.5-8.5a9 9 0 0 1 0 11"/>',
     eye:'<path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
+    quiz:'<circle cx="5" cy="5" r="2.5"/><path d="m3 12 1.8 1.8L8 10"/><circle cx="5" cy="19" r="2.5"/><path d="M11 5h10M11 12h10M11 19h10"/>',
     export:'<path d="M12 16V4m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/>',
     import:'<path d="M12 4v12m-5-5 5 5 5-5M4 19h16"/>',
     copy:'<rect x="8" y="4" width="12" height="16" rx="2"/><path d="M16 4V3a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h3"/>',
@@ -2503,7 +2499,7 @@ function applyUiLanguage() {
   const mPic = document.getElementById("mode-pic");
   const mAud = document.getElementById("mode-audio");
   const mBld = document.getElementById("mode-build");
-  if (mPic) mPic.innerHTML = iconLabel("image", t.modePic);
+  if (mPic) mPic.innerHTML = iconLabel("quiz", t.modePic);
   if (mAud) mAud.innerHTML = iconLabel("phonetics", t.modeAudio);
   if (mBld) mBld.innerHTML = iconLabel("cards", t.modeBuild);
 
@@ -2532,7 +2528,7 @@ function applyUiLanguage() {
   }
   const statsMap = { statsExportTitle: t.statsExportTitle, statsExportDesc: t.statsExportDesc, statsCopyCode: t.statsCopyCode, statsDownloadJson: t.statsDownloadJson, statsLoadCode: t.statsLoadCode, statsFromFile: t.statsFromFile, statsReset: t.statsReset, statsResetConfirmText: t.statsResetConfirm, statsResetYes: t.statsResetYes, statsCancelReset: t.cancel };
   Object.entries(statsMap).forEach(([id, value]) => { const el = document.getElementById(id); if (!el) return;
-    const iconName = ({statsCopyCode:"copy", statsDownloadJson:"download", statsFromFile:"import"})[id];
+    const iconName = ({statsCopyCode:"copy", statsDownloadJson:"export", statsFromFile:"import"})[id];
     el.innerHTML = iconName ? iconLabel(iconName, value) : value;
   });
   const importInput = document.getElementById("importInput"); if (importInput) importInput.placeholder = t.statsImportPlaceholder;
@@ -4052,7 +4048,7 @@ function renderPractice() {
       ${options.map(o =>
         `<button class="quiz-opt" onclick="checkQuiz(this, ${o.id === target.id}, ${target.id})">${wordIconHtml(o, true)} ${o.ru}</button>`
       ).join("")}
-      ${typeof testButton === "function" ? testButton("audio", true) : ""}
+      <div class="test-sep">${typeof testButton === "function" ? testButton("audio", true) : ""}</div>
     `;
     setTimeout(() => speak(target), 220);
   }
@@ -4151,7 +4147,7 @@ function renderBuilder(box) {
       <button class="btn btn-outline" onclick="renderBuilder(document.getElementById('practiceBox'))">${UI_I18N[getUiLang()].quizReset}</button>
     </div>
     <div id="bFeedback" style="margin-top:8px; font-weight:700;"></div>
-    ${typeof testButton === "function" ? testButton("build", true) : ""}
+    <div class="test-sep">${typeof testButton === "function" ? testButton("build", true) : ""}</div>
   `;
 }
 
@@ -5175,27 +5171,6 @@ function copyTextFallback(text) {
   }
 }
 
-function exportCode() {
-  const payload = btoa(encodeURIComponent(JSON.stringify(state)));
-  const msg = document.getElementById("ioMsg");
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(payload).then(() => {
-      msg.style.color = "var(--success)";
-      msg.textContent = UI_I18N[getUiLang()].progressCopied;
-    }).catch(() => {
-      const ok = copyTextFallback(payload);
-      document.getElementById("importInput").value = payload;
-      msg.style.color = ok ? "var(--success)" : "var(--primary)";
-      msg.textContent = ok ? UI_I18N[getUiLang()].progressCopiedShort : UI_I18N[getUiLang()].progressCopyFallback;
-    });
-  } else {
-    const ok = copyTextFallback(payload);
-    document.getElementById("importInput").value = payload;
-    msg.style.color = ok ? "var(--success)" : "var(--primary)";
-    msg.textContent = ok ? UI_I18N[getUiLang()].progressCopiedShort : UI_I18N[getUiLang()].progressCopyFallback;
-  }
-}
-
 function exportFile() {
   if (window.AndroidBridge) { AndroidBridge.save("ogren-progress.json", JSON.stringify(state, null, 2)); return; }
   if (shareOnIOS("qirimtatar-progress.json", JSON.stringify(state, null, 2))) return;
@@ -5204,40 +5179,6 @@ function exportFile() {
   a.href = URL.createObjectURL(blob);
   a.download = "qirimtatar-progress.json";
   a.click();
-}
-
-function importCode() {
-  const val = document.getElementById("importInput").value.trim();
-  const msg = document.getElementById("ioMsg");
-  if (!val) {
-    msg.style.color = "var(--danger)";
-    msg.textContent = UI_I18N[getUiLang()].progressPasteCode;
-    return;
-  }
-  try {
-    const parsed = JSON.parse(decodeURIComponent(atob(val)));
-    if (parsed && Array.isArray(parsed.learned)) {
-      Object.assign(parsed, cleanProgress(parsed));
-      if (Array.isArray(parsed.words) && parsed.words.length) WORDS = parsed.words;
-      state = {
-        ...DEFAULT_STATE,
-        ...parsed,
-        speechMode: ["cyr","tr"].includes(parsed.speechMode) ? parsed.speechMode : "sevil",
-        soundEnabled: typeof parsed.soundEnabled === "boolean" ? parsed.soundEnabled : state.soundEnabled,
-        showWordImage: typeof parsed.showWordImage === "boolean" ? parsed.showWordImage : state.showWordImage
-      };
-      saveState();
-      updateHeaderUI();
-      renderAll();
-      msg.style.color = "var(--success)";
-      msg.textContent = UI_I18N[getUiLang()].progressRestored;
-    } else {
-      throw new Error("bad format");
-    }
-  } catch (e) {
-    msg.style.color = "var(--danger)";
-    msg.textContent = UI_I18N[getUiLang()].progressInvalid;
-  }
 }
 
 function importFile(event) {
@@ -5791,9 +5732,9 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
 </style>
 <script>
 var TEST_T = {
-  ru:     {start:'Пройти тест', results:'Результаты теста', saved:'Результат теста сохранен во вкладке Прогресс', pic:'Викторина', audio:'Аудирование', build:'Конструктор фраз', none:'нет результата', correct:'Правильных ответов', stop:'Закрыть тест', next:'Дальше', close:'Закрыть', listen:'Прослушать'},
-  qt_cyr: {start:'Тест кечмек', results:'Тест нетиджелери', saved:'Тест нетиджеси «Прогресс» болюгинде сакъланды', pic:'Викторина', audio:'Динълев', build:'Ибаре тизиджи', none:'нетидже ёкъ', correct:'Догъру джеваплар', stop:'Тестни къапатмакъ', next:'Иляри', close:'Къапатмакъ', listen:'Динълемек'},
-  qt_lat: {start:'Test keçmek', results:'Test neticeleri', saved:'Test neticesi «Progress» bölüginde saqlandı', pic:'Viktorina', audio:'Diñlev', build:'İbare tiziji', none:'netice yoq', correct:'Doğru cevaplar', stop:'Testni qapatmaq', next:'İleri', close:'Qapatmaq', listen:'Diñlemek'}
+  ru:     {start:'Пройти тест', results:'Результаты теста', saved:'Результат теста сохранен во вкладке Прогресс', pic:'Викторина', audio:'Аудирование', build:'Конструктор', none:'нет результата', correct:'Правильных ответов', stop:'Закрыть тест', next:'Дальше', close:'Закрыть', listen:'Прослушать'},
+  qt_cyr: {start:'Тест кечмек', results:'Тест нетиджелери', saved:'Тест нетиджеси «Прогресс» болюгинде сакъланды', pic:'Викторина', audio:'Динълев', build:'Конструктор', none:'нетидже ёкъ', correct:'Догъру джеваплар', stop:'Тестни къапатмакъ', next:'Иляри', close:'Къапатмакъ', listen:'Динълемек'},
+  qt_lat: {start:'Test keçmek', results:'Test neticeleri', saved:'Test neticesi «Progress» bölüginde saqlandı', pic:'Viktorina', audio:'Diñlev', build:'Konstruktor', none:'netice yoq', correct:'Doğru cevaplar', stop:'Testni qapatmaq', next:'İleri', close:'Qapatmaq', listen:'Diñlemek'}
 };
 TEST_T.qt_lat.build = 'İbare tizici';
 function testT(){ return TEST_T[getUiLang()] || TEST_T.ru; }
@@ -6002,6 +5943,19 @@ renderPractice();
   /* iOS с экрана «Домой»: окно бывает короче экрана на высоту строки состояния */
   @media (display-mode: standalone) { html { min-height: calc(100% + env(safe-area-inset-top, 0px)); } }
 }
+</style>
+<!-- quiz-mode-tabs -->
+<style>
+#sec-practice > #quizModes.chips { position: sticky; top: -10px; z-index: 30; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; overflow: visible; margin: -10px 0 8px; padding: 0; background: var(--bg); }
+#sec-practice > #quizModes .chip { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; width: 100%; min-width: 0; min-height: 44px; height: auto; margin: 0; padding: 2px 2px 4px; border: 0 !important; border-bottom: 3px solid var(--border) !important; border-radius: 0; background: transparent !important; box-shadow: none !important; transform: none !important; color: var(--muted) !important; -webkit-text-fill-color: var(--muted); font-size: .82rem; line-height: 1.15; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+#sec-practice > #quizModes .chip.active { border-bottom-color: var(--primary) !important; color: var(--primary) !important; -webkit-text-fill-color: var(--primary); }
+#sec-practice > #quizModes .chip * { color: inherit !important; -webkit-text-fill-color: inherit; margin: 0; }
+</style>
+<!-- tab-icons-test-sep -->
+<style>
+#sec-practice > #quizModes .chip svg { width: 28px !important; height: 28px !important; flex: 0 0 28px; }
+#practiceBox .test-sep { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+#practiceBox .test-sep .test-start.wide { margin-top: 0; }
 </style>
 </body>
 </html>
