@@ -5976,6 +5976,15 @@ renderPractice();
 </style>
 <!-- no-transcription -->
 <style>#wordEditTrLabel, #wordEditTr { display: none !important; }</style>
+<!-- bigger-flashcard -->
+<style>
+#sec-cards #flashcardBox.flashcard .word-emoji, #sec-cards #flashcardPreview .word-emoji { width: clamp(130px, min(52vw, 28vh), 240px) !important; height: clamp(130px, min(52vw, 28vh), 240px) !important; font-size: clamp(5.5rem, min(30vw, 16vh), 9rem) !important; }
+#sec-cards #flashcardBox.flashcard .word-emoji .emoji-img, #sec-cards #flashcardPreview .word-emoji .emoji-img { width: 76%; height: 76%; }
+#sec-cards #flashcardBox.flashcard:not(.no-image) .word-main, #sec-cards #flashcardPreview:not(.no-image) .word-main { font-size: clamp(2.1rem, min(11vw, 6vh), 3.3rem) !important; overflow-wrap: break-word !important; }
+#sec-cards #flashcardBox.flashcard:not(.no-image) .word-alt, #sec-cards #flashcardPreview:not(.no-image) .word-alt { font-size: clamp(1.3rem, min(6vw, 3.4vh), 1.8rem) !important; }
+#sec-cards #flashcardBox.flashcard:not(.no-image) .word-ru, #sec-cards #flashcardPreview:not(.no-image) .word-ru { font-size: clamp(1.3rem, min(6vw, 3.4vh), 1.8rem) !important; padding: 8px 12px !important; }
+#sec-cards #flashcardBox .card-body-center { min-height: 0; overflow-y: auto; }
+</style>
 </body>
 </html>
 
