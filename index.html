@@ -5948,7 +5948,7 @@ function drawTest(){
   q.options.forEach(function(o){
     var b = add(list, 'button', 'quiz-opt');
     b.innerHTML = r.mode === 'audio' ? o.ru : (r.toQt ? qt(o) : o.ru);
-    b.onclick = function(){ answerTest(o.id === q.word.id); };
+    b.onclick = function(){ if (r.busy) return; r.busy = true; b.classList.add('picked'); setTimeout(function(){ r.busy = false; if (testRun === r && r.items[r.n] === q) answerTest(o.id === q.word.id); }, 250); };
   });
 }
 function answerTest(ok){
@@ -6102,6 +6102,13 @@ html:root #testScreen .quiz-opt:not(.correct):not(.wrong) { border-color: var(--
 #testScreen .quiz-opt { font-size: 1.15rem; line-height: 1.25; }
 /* меньше картинка в «Пройти тест» викторины */
 #testScreen .ts-pic .word-emoji { width: 124px !important; height: 124px !important; font-size: 4.4rem !important; margin: 3px auto !important; }
+/* фраза в тесте конструктора — как в самом Конструкторе */
+#testScreen .ts-build #tsCard h3 { font-size: 1.45rem; line-height: 1.3; font-weight: 800; margin: 4px 0 8px; }
+/* выбранный ответ в тесте — светло-голубой вместо серого */
+#testScreen .quiz-opt, #testScreen .quiz-opt:active { -webkit-tap-highlight-color: transparent; filter: none; }
+html:root #testScreen .quiz-opt.picked,
+html:root #testScreen .quiz-opt:active { background: #cfe8fc !important; color: #172033 !important; -webkit-text-fill-color: #172033 !important; }
+@media (hover: hover) { html:root #testScreen .quiz-opt:hover { background: #cfe8fc !important; color: #172033 !important; -webkit-text-fill-color: #172033 !important; } }
 /* плотнее «Пройти тест»: только отступы */
 #testScreen:has(.ts-pic) { padding-top: 6px; padding-bottom: 6px; }
 #testScreen .ts-pic .face-big.face-mini { margin: -6px auto 3px; }
