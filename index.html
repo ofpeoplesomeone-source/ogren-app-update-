@@ -6095,6 +6095,11 @@ renderPractice();
 #testScreen .word-pill { font-size: 1.1rem; min-height: 48px; padding: 10px 15px; }
 #testScreen .face-big.face-mini { width: 64px; height: 64px; display: block; flex: 0 0 auto; margin: -6px auto 8px; }
 </style>
+<style>
+/* Контур вариантов ответов в цвет приложения (викторина, аудирование, пройти тест) */
+html:root #sec-practice .quiz-opt:not(.correct):not(.wrong),
+html:root #testScreen .quiz-opt:not(.correct):not(.wrong) { border-color: var(--primary) !important; }
+</style>
 </body>
 </html>
 
