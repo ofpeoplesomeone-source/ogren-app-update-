@@ -6100,6 +6100,22 @@ renderPractice();
 html:root #sec-practice .quiz-opt:not(.correct):not(.wrong),
 html:root #testScreen .quiz-opt:not(.correct):not(.wrong) { border-color: var(--primary) !important; }
 #testScreen .quiz-opt { font-size: 1.15rem; line-height: 1.25; }
+/* меньше картинка в «Пройти тест» викторины */
+#testScreen .ts-pic .word-emoji { width: 140px !important; height: 140px !important; font-size: 5rem !important; margin: 3px auto !important; }
+/* плотнее «Пройти тест»: только отступы */
+#testScreen:has(.ts-pic) { padding-top: 6px; padding-bottom: 6px; }
+#testScreen .ts-pic .face-big.face-mini { margin: -6px auto 3px; }
+#testScreen .ts-pic #tsCard { padding-top: 7px; padding-bottom: 7px; margin-bottom: 6px; }
+#testScreen .ts-pic .word-emoji + div { margin-bottom: 5px !important; }
+#testScreen .ts-pic .quiz-opt { margin-bottom: 4px; }
+/* плотнее вкладка «Викторина»: меняются только отступы */
+#sec-practice:has(#mode-pic.active) > #quizModes.chips { margin-bottom: 4px; }
+#sec-practice:has(#mode-pic.active) > #quizCats.chips { padding: 1px 1px 3px; margin-bottom: 3px; }
+#sec-practice:has(#mode-pic.active) #practiceBox { padding-top: 7px; padding-bottom: 7px; }
+#sec-practice:has(#mode-pic.active) #practiceBox .word-emoji { margin: 3px auto 3px !important; }
+#sec-practice:has(#mode-pic.active) #practiceBox .word-emoji + div { margin-bottom: 5px !important; }
+#sec-practice:has(#mode-pic.active) #practiceBox > .quiz-opt { margin-bottom: 4px; }
+#sec-practice:has(#mode-pic.active) #practiceBox > .practice-script-picker { margin-top: 6px; padding-top: 6px; }
 </style>
 </body>
 </html>
