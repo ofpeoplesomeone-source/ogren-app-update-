@@ -4060,10 +4060,10 @@ function renderPractice() {
         <div class="word-emoji">${qtToRu ? wordIconHtml({ ico: "❓" }) : wordIconHtml(target)}</div>
         <div style="font-weight:800; font-size:1.85rem; line-height:1.2; margin-bottom:10px;">${mainWord}</div>
       </div>
-      <div class="quiz-grid">${options.map(o => {
+      ${options.map(o => {
         const answer = qtToRu ? o.ru : (state.script === "cyr" ? o.cyr : o.lat);
         return `<button class="quiz-opt" onclick="checkQuiz(this, ${o.id === target.id}, ${target.id})">${answer}</button>`;
-      }).join("")}</div>
+      }).join("")}
       <div class="practice-script-picker" aria-label="${ui.quizDirectionAria}">
         <button type="button" class="btn btn-outline practice-direction-toggle" aria-label="${ui.quizDirectionAria}" title="${ui.quizDirectionAria}" onclick="setPracticePicDirection('${qtToRu ? 'ru-to-qt' : 'qt-to-ru'}')">${qtToRu ? ui.quizDirectionQtRu : ui.quizDirectionRuQt}</button>
         ${typeof testButton === "function" ? testButton("pic") : ""}
@@ -4076,7 +4076,7 @@ function renderPractice() {
         <button class="btn btn-accent listen-btn" onclick="speakWordById(${target.id}, true)">${iconLabel("sound", UI_I18N[getUiLang()].quizAudioButton)}</button>
       </div>
       ${options.map(o =>
-        `<button class="quiz-opt" onclick="checkQuiz(this, ${o.id === target.id}, ${target.id})">${wordIconHtml(o, true)} ${o.ru}</button>`
+        `<button class="quiz-opt" onclick="checkQuiz(this, ${o.id === target.id}, ${target.id})">${o.ru}</button>`
       ).join("")}
       <div class="test-sep">${typeof testButton === "function" ? testButton("audio", true) : ""}</div>
     `;
@@ -5944,10 +5944,10 @@ function drawTest(){
       + '<div class="word-emoji">' + wordIconHtml(r.toQt ? q.word : { ico: '❓' }) + '</div>'
       + '<div style="font-weight:800;font-size:1.85rem;line-height:1.2;margin-bottom:10px">' + (r.toQt ? q.word.ru : qt(q.word)) + '</div>';
   }
-  var list = add(card, 'div', r.mode === 'pic' ? 'quiz-grid' : '');
+  var list = add(card, 'div', '');
   q.options.forEach(function(o){
     var b = add(list, 'button', 'quiz-opt');
-    b.innerHTML = r.mode === 'audio' ? wordIconHtml(o, true) + ' ' + o.ru : (r.toQt ? qt(o) : o.ru);
+    b.innerHTML = r.mode === 'audio' ? o.ru : (r.toQt ? qt(o) : o.ru);
     b.onclick = function(){ answerTest(o.id === q.word.id); };
   });
 }
@@ -6099,6 +6099,7 @@ renderPractice();
 /* Контур вариантов ответов в цвет приложения (викторина, аудирование, пройти тест) */
 html:root #sec-practice .quiz-opt:not(.correct):not(.wrong),
 html:root #testScreen .quiz-opt:not(.correct):not(.wrong) { border-color: var(--primary) !important; }
+#testScreen .quiz-opt { font-size: 1.15rem; line-height: 1.25; }
 </style>
 </body>
 </html>
