@@ -5760,7 +5760,7 @@ function start() { resize(); t0 = performance.now(); requestAnimationFrame(frame
     bar.insertBefore(b, bar.lastChild);
   }
   // Android: сравниваем номер версии с version.json на GitHub
-  var APP_VERSION = 5; // увеличивайте при каждом новом APK
+  var APP_VERSION = 6; // увеличивайте при каждом новом APK
   if (window.AndroidBridge) {
     fetch('https://raw.githubusercontent.com/ofpeoplesomeone-source/ogren-app-update-/main/version.json', { cache: 'no-store' })
       .then(function(r){ return r.json(); })
@@ -5928,7 +5928,7 @@ function drawTest(){
     r.picked.forEach(function(i, pos){ add(zone, 'button', 'word-pill', answer[i]).onclick = function(){ r.picked.splice(pos, 1); drawTest(); }; });
     q.pool.forEach(function(i){ if (r.picked.indexOf(i) < 0) add(pool, 'button', 'word-pill', answer[i]).onclick = function(){ r.picked.push(i); drawTest(); }; });
     var next = add(card, 'button', 'btn', t.next); next.style.width = '100%';
-    next.onclick = function(){ answerTest(r.picked.map(function(i){ return answer[i]; }).join(' ') === answer.join(' ')); };
+    next.onclick = function(){ var mine = r.picked.map(function(i){ return answer[i]; }).join(' '); answerTest(mine === answer.join(' '), mine); };
     return;
   }
   var head = add(card, 'div', ''), ui = UI_I18N[getUiLang()];
@@ -5948,12 +5948,12 @@ function drawTest(){
   q.options.forEach(function(o){
     var b = add(list, 'button', 'quiz-opt');
     b.innerHTML = r.mode === 'audio' ? o.ru : (r.toQt ? qt(o) : o.ru);
-    b.onclick = function(){ if (r.busy) return; r.busy = true; b.classList.add('picked'); setTimeout(function(){ r.busy = false; if (testRun === r && r.items[r.n] === q) answerTest(o.id === q.word.id); }, 250); };
+    b.onclick = function(){ if (r.busy) return; r.busy = true; b.classList.add('picked'); setTimeout(function(){ r.busy = false; if (testRun === r && r.items[r.n] === q) answerTest(o.id === q.word.id, b.textContent); }, 250); };
   });
 }
-function answerTest(ok){
+function answerTest(ok, mine){
   var r = testRun;
-  if (ok) r.score++;
+  if (ok) r.score++; else (r.errors = r.errors || []).push({ q: r.items[r.n], mine: mine });
   r.n++; r.picked = [];
   if (r.n < r.items.length) { drawTest(); return; }
   state.testResults = Object.assign({}, state.testResults);
@@ -5963,7 +5963,44 @@ function answerTest(ok){
   el.innerHTML = '<div class="ts-box"><div class="card ts-result">' + levelFace(r.score)
     + '<div class="ts-level">' + testLevel(r.score) + '</div><p style="font-size:1.15rem;font-weight:800">' + t.correct + ': ' + r.score + ' / ' + r.items.length + '</p><p style="color:var(--muted);font-size:.85rem">' + t.saved + '</p>'
     + '</div><button type="button" class="btn ts-close" onclick="closeTest()">' + t.stop + '</button></div>';
+  addTestErrors(el, r);
   fitTest();
+}
+// кнопка «Показать ошибки» на экране результата
+function addTestErrors(el, r){
+  if (!r.errors || !r.errors.length) return;
+  var ru = getUiLang(), w = ({
+    qt_cyr: ['Хаталарны косьтермек', 'Хаталарны гизлемек', 'Сенинъ джевабынъ', 'Догъру джевап'],
+    qt_lat: ['Hatalarnı köstermek', 'Hatalarnı gizlemek', 'Seniñ cevabıñ', 'Doğru cevap']
+  })[ru] || ['Показать ошибки', 'Скрыть ошибки', 'Ваш ответ', 'Правильно'];
+  var qt = function(x){ return state.script === 'cyr' ? x.cyr : x.lat; };
+  var add = function(parent, tag, cls, text){ var e = document.createElement(tag); e.className = cls; if (tag === 'button') e.type = 'button'; if (text) e.textContent = text; parent.appendChild(e); return e; };
+  var box = el.querySelector('.ts-box'), close = box.querySelector('.ts-close');
+  var btn = add(box, 'button', 'btn ts-errors-btn', w[0] + ' (' + r.errors.length + ')');
+  var list = add(box, 'div', 'ts-errors'); list.hidden = true;
+  box.insertBefore(btn, close); box.insertBefore(list, close);
+  r.errors.forEach(function(x){
+    var q = x.q, card = add(list, 'div', 'card'), title, right;
+    if (r.mode === 'build') { title = q.ru; right = (state.script === 'cyr' ? q.cyr : q.lat).join(' '); }
+    else if (r.mode === 'audio') { title = qt(q.word); right = q.word.ru; }
+    else { title = r.toQt ? q.word.ru : qt(q.word); right = r.toQt ? qt(q.word) : q.word.ru; }
+    add(card, 'div', 'ts-err-q', title);
+    add(card, 'div', 'ts-err-mine', w[2] + ': ' + (x.mine || '—'));
+    add(card, 'div', 'ts-err-right', w[3] + ': ' + right);
+    if (r.mode !== 'build') {
+      // звёздочка «в избранное» напротив ошибки
+      var star = add(card, 'button', 'fav-btn ts-err-fav');
+      var paint = function(){
+        var on = state.favs.includes(q.word.id);
+        star.setAttribute('aria-pressed', on); star.setAttribute('aria-label', on ? 'Убрать из избранного' : 'В избранное');
+        star.innerHTML = '<svg class="btn-icon-svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="' + (on ? 'currentColor' : 'none') + '" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"/></svg>';
+      };
+      paint();
+      star.onclick = function(){ toggleFav(q.word.id); paint(); };
+    }
+    if (r.mode === 'audio') add(card, 'button', 'btn btn-outline', testT().listen).onclick = function(){ speakWordById(q.word.id, true); };
+  });
+  btn.onclick = function(){ list.hidden = !list.hidden; btn.textContent = list.hidden ? w[0] + ' (' + r.errors.length + ')' : w[1]; };
 }
 function renderTestResults(){
   var stats = document.getElementById('sec-stats'), card = document.getElementById('testResults');
@@ -6109,6 +6146,14 @@ html:root #testScreen .quiz-opt:not(.correct):not(.wrong) { border-color: var(--
 html:root #testScreen .quiz-opt.picked,
 html:root #testScreen .quiz-opt:active { background: #cfe8fc !important; color: #172033 !important; -webkit-text-fill-color: #172033 !important; }
 @media (hover: hover) { html:root #testScreen .quiz-opt:hover { background: #cfe8fc !important; color: #172033 !important; -webkit-text-fill-color: #172033 !important; } }
+/* список ошибок после теста */
+#testScreen .ts-errors-btn { width: 100%; flex: 0 0 auto; margin-bottom: 10px; }
+#testScreen .ts-errors[hidden] { display: none; }
+#testScreen .ts-err-q { font-size: 1.15rem; font-weight: 800; margin-bottom: 4px; }
+#testScreen .ts-err-mine { color: var(--danger); font-weight: 700; }
+#testScreen .ts-err-right { color: var(--success); font-weight: 700; margin-bottom: 4px; }
+#testScreen .ts-errors .card { position: relative; padding-right: 64px; }
+#testScreen .ts-err-fav { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); width: 42px; height: 42px; }
 /* плотнее «Пройти тест»: только отступы */
 #testScreen:has(.ts-pic) { padding-top: 6px; padding-bottom: 6px; }
 #testScreen .ts-pic .face-big.face-mini { margin: -6px auto 3px; }
